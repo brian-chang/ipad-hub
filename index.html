@@ -247,13 +247,13 @@
       <div class="hero-top">
         <div class="clockbox">
           <svg class="analog" viewBox="0 0 200 200" role="img" aria-label="Analog clock">
-            <circle cx="100" cy="100" r="96" fill="#ffffff" stroke="#222222" stroke-width="8"/>
-            <circle cx="100" cy="100" r="86" fill="none" stroke="#dddddd" stroke-width="2"/>
+            <circle cx="100" cy="100" r="96" fill="#fffef9" stroke="#8a7f72" stroke-width="2.5"/>
+            <circle cx="100" cy="100" r="90" fill="none" stroke="#e6ded2" stroke-width="1"/>
             <g id="clockTicks"></g>
-            <line id="hourHand" x1="100" y1="112" x2="100" y2="54" stroke="#111111" stroke-width="9" stroke-linecap="round"/>
-            <line id="minHand" x1="100" y1="116" x2="100" y2="32" stroke="#111111" stroke-width="6" stroke-linecap="round"/>
-            <line id="secHand" x1="100" y1="118" x2="100" y2="26" stroke="#c0392b" stroke-width="2.5" stroke-linecap="round"/>
-            <circle cx="100" cy="100" r="7" fill="#111111" stroke="#fff" stroke-width="2"/>
+            <line id="hourHand" x1="100" y1="112" x2="100" y2="54" stroke="#3a3a3a" stroke-width="5" stroke-linecap="round"/>
+            <line id="minHand" x1="100" y1="116" x2="100" y2="32" stroke="#3a3a3a" stroke-width="3.5" stroke-linecap="round"/>
+            <line id="secHand" x1="100" y1="118" x2="100" y2="26" stroke="#b08968" stroke-width="1.4" stroke-linecap="round"/>
+            <circle cx="100" cy="100" r="4.5" fill="#3a3a3a" stroke="#fff" stroke-width="1.5"/>
           </svg>
           <div class="digital">
             <div class="clock"><span class="t" id="clockT">--:--</span><span class="ampm" id="clockAP"></span></div>
@@ -540,8 +540,8 @@
       ln.setAttribute("y1", 100 - Math.cos(a) * (big ? 78 : 83));
       ln.setAttribute("x2", 100 + Math.sin(a) * 88);
       ln.setAttribute("y2", 100 - Math.cos(a) * 88);
-      ln.setAttribute("stroke", "#222222");
-      ln.setAttribute("stroke-width", big ? 4 : 1.6);
+      ln.setAttribute("stroke", "#6b6259");
+      ln.setAttribute("stroke-width", big ? 2 : 0.8);
       g.appendChild(ln);
     }
     for (var h = 1; h <= 12; h++) {
@@ -551,9 +551,9 @@
       tx.setAttribute("y", 100 - Math.cos(ha) * 64 + 9);
       tx.setAttribute("text-anchor", "middle");
       tx.setAttribute("font-family", "Georgia, 'Times New Roman', serif");
-      tx.setAttribute("font-size", "26");
-      tx.setAttribute("font-weight", "700");
-      tx.setAttribute("fill", "#111111");
+      tx.setAttribute("font-size", "21");
+      tx.setAttribute("font-weight", "400");
+      tx.setAttribute("fill", "#4a4238");
       tx.textContent = h;
       g.appendChild(tx);
     }
