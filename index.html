@@ -506,12 +506,13 @@
 <div id="slides" aria-label="Favorite photos slideshow">
   <img id="slideA" alt="">
   <img id="slideB" alt="">
-  <div id="slideEmpty">No photos chosen yet.<br>Tap <strong>Choose photos</strong> below and pick your favorites from the Photos app.<br><span style="font-size:21px;opacity:.85">They stay on this iPad only &mdash; nothing is uploaded.</span></div>
+  <div id="slideEmpty">No photos chosen yet.<br>Tap <strong>Add photos</strong> below and pick your favorites from the Photos app.<br><span style="font-size:21px;opacity:.85">They stay on this iPad only &mdash; nothing is uploaded.</span></div>
   <div id="slideBar">
     <button id="slidePrev" type="button">&#9664; Prev</button>
     <span id="slideCount"></span>
     <button id="slideNext" type="button">Next &#9654;</button>
-    <button id="slideChoose" type="button">Choose photos</button>
+    <button id="slideAdd" type="button">Add photos</button>
+    <button id="slideReplace" type="button">Replace photos</button>
     <button id="slideClose" type="button">Close</button>
   </div>
   <input id="photoInput" type="file" accept="image/*" multiple style="display:none">
@@ -928,11 +929,11 @@
       cur.onerror = function () { cb(out); };
     });
   }
-  function savePhotos(files, cb) {
+  function savePhotos(files, replace, cb) {
     idbOpen(function (db) {
       if (!db) { cb(); return; }
       var store = db.transaction("photos", "readwrite").objectStore("photos");
-      store.clear();
+      if (replace) store.clear();
       for (var i = 0; i < files.length; i++) store.add(files[i]);
       store.transaction.oncomplete = function () { cb(); };
       store.transaction.onerror = function () { cb(); };
@@ -976,8 +977,12 @@
   $("slidePrev").addEventListener("click", function (e) {
     e.stopPropagation(); showSlide(slideIdx - 1); startSlides();
   });
-  $("slideChoose").addEventListener("click", function (e) {
-    e.stopPropagation(); $("photoInput").click();
+  var photoMode = "add";
+  $("slideAdd").addEventListener("click", function (e) {
+    e.stopPropagation(); photoMode = "add"; $("photoInput").click();
+  });
+  $("slideReplace").addEventListener("click", function (e) {
+    e.stopPropagation(); photoMode = "replace"; $("photoInput").click();
   });
   $("slides").addEventListener("click", function () {
     if (slideUrls.length) { showSlide(slideIdx + 1); startSlides(); }
@@ -985,7 +990,7 @@
   $("photoInput").addEventListener("change", function () {
     var files = Array.prototype.slice.call(this.files || []);
     if (!files.length) return;
-    savePhotos(files, function () { openSlides(); });
+    savePhotos(files, photoMode === "replace", function () { openSlides(); });
     this.value = "";
   });
 
