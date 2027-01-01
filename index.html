@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="iPad Hub">
-<meta name="theme-color" content="#0b2e23">
+<meta name="theme-color" content="#ffb3c1">
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -18,7 +18,7 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; padding: 0; }
   body {
-    background: #0b2e23; color: #eaf6ee;
+    background: linear-gradient(160deg,#ffe29a 0%,#ffb3c1 32%,#a0e7e5 68%,#b4f8c8 100%); background-attachment: fixed; color: #17324f;
     font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
     padding: max(env(safe-area-inset-top, 0px), 14px) 16px max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px), 20px);
   }
@@ -29,10 +29,10 @@
   /* Tabs */
   .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
   .tab {
-    flex: 1 1 150px; min-height: 64px; border-radius: 999px; border: 2px solid #2c5c47;
-    background: #123c2d; color: #eaf6ee; font-size: 24px; font-weight: 700; padding: 10px 8px;
+    flex: 1 1 150px; min-height: 64px; border-radius: 999px; border: 2px solid rgba(255,255,255,.9);
+    background: rgba(255,255,255,.75); color: #17324f; font-size: 24px; box-shadow: 0 4px 14px rgba(23,50,79,.15); font-weight: 700; padding: 10px 8px;
   }
-  .tab[aria-selected="true"] { background: #a9e8c0; color: #0b2e23; border-color: #a9e8c0; }
+  .tab[aria-selected="true"] { background: linear-gradient(135deg,#ff7b54,#ff4d8d); color: #fff; border-color: #fff; }
   .tab.fs { flex: 0 1 190px; background: #e8c766; border-color: #e8c766; color: #2a2103; font-size: 20px; }
   .hint {
     display: none; background: #fff3cd; color: #4a3a05; border-radius: 14px;
@@ -45,17 +45,19 @@
 
   /* Home hero */
   .hero {
-    background: #a9e8c0; color: #0d2b1f; border-radius: 26px; padding: 26px 30px 20px;
+    background: linear-gradient(135deg,rgba(255,255,255,.92),rgba(255,243,205,.92) 45%,rgba(190,242,255,.92)); color: #17324f; border-radius: 30px; padding: 26px 30px 20px; box-shadow: 0 10px 30px rgba(23,50,79,.18);
   }
   .hero-top { display: flex; flex-wrap: wrap; gap: 12px 30px; align-items: flex-start; }
-  .clockbox { flex: 1 1 380px; min-width: 280px; }
+  .clockbox { flex: 1 1 460px; min-width: 300px; display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+  .analog { width: 238px; height: 238px; flex: 0 0 auto; filter: drop-shadow(0 8px 16px rgba(23,50,79,.25)); }
+  .digital { flex: 1 1 200px; }
   .clock { font-family: Georgia, "Times New Roman", serif; font-weight: 700; line-height: 1; }
-  .clock .t { font-size: 118px; letter-spacing: -2px; }
-  .clock .ampm { font-size: 44px; margin-left: 8px; }
+  .clock .t { font-size: 76px; letter-spacing: -1px; color: #e14b7a; }
+  .clock .ampm { font-size: 34px; margin-left: 8px; color: #ff7b54; }
   .date { font-size: 27px; margin-top: 8px; }
   .wx { flex: 0 1 340px; min-width: 260px; text-align: right; margin-left: auto; }
   .wx .place { font-size: 22px; }
-  .wx .temp { font-family: Georgia, "Times New Roman", serif; font-weight: 700; font-size: 84px; line-height: 1.05; }
+  .wx .temp { font-family: Georgia, "Times New Roman", serif; font-weight: 700; font-size: 84px; line-height: 1.05; color: #0e7cc4; }
   .wx .cond { font-size: 27px; }
   .wx .detail { font-size: 19px; line-height: 1.5; margin-top: 4px; }
   .days { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
@@ -67,9 +69,9 @@
   .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 18px; }
   .pill {
     min-height: 58px; border-radius: 999px; padding: 10px 26px; font-size: 21px; font-weight: 700;
-    border: 2px solid #0d2b1f; background: #0d2b1f; color: #eaf6ee;
+    border: 2px solid #ff7b54; background: linear-gradient(135deg,#ff7b54,#ff4d8d); color: #fff;
   }
-  .pill.ghost { background: transparent; color: #0d2b1f; }
+  .pill.ghost { background: rgba(255,255,255,.8); color: #17324f; border-color: #7cc7e8; }
   .src { font-size: 17px; }
   .wxfail { display: none; font-size: 18px; line-height: 1.45; margin-top: 12px; }
   .wxfail.show { display: block; }
@@ -77,17 +79,17 @@
   /* Cards below hero */
   .grid { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; }
   .card {
-    flex: 1 1 320px; background: #123c2d; border: 1px solid #2c5c47;
+    flex: 1 1 320px; background: rgba(255,255,255,.88); border: 1px solid rgba(255,255,255,.95); box-shadow: 0 8px 22px rgba(23,50,79,.14);
     border-radius: 22px; padding: 20px 22px;
   }
   .card h2 { margin: 0 0 10px; font-size: 25px; }
   .card p { font-size: 19px; line-height: 1.5; margin: 8px 0; }
   .plan-row { display: flex; gap: 10px; flex-wrap: wrap; }
   .plan-row input {
-    flex: 1 1 220px; min-height: 58px; border-radius: 14px; border: 2px solid #2c5c47;
-    background: #0b2e23; color: #eaf6ee; font-size: 21px; padding: 8px 14px;
+    flex: 1 1 220px; min-height: 58px; border-radius: 14px; border: 2px solid #b8dff2;
+    background: #fff; color: #17324f; font-size: 21px; padding: 8px 14px;
   }
-  .saved { font-size: 18px; color: #a9e8c0; min-height: 24px; margin-top: 8px; }
+  .saved { font-size: 18px; color: #0a7a4b; min-height: 24px; margin-top: 8px; }
 
   .timer-big {
     font-family: Georgia, "Times New Roman", serif; font-size: 72px; font-weight: 700;
@@ -97,14 +99,14 @@
   .btnrow { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
   .tbtn {
     min-height: 56px; min-width: 84px; border-radius: 999px; padding: 8px 20px;
-    font-size: 20px; font-weight: 700; border: 2px solid #2c5c47;
-    background: #0b2e23; color: #eaf6ee;
+    font-size: 20px; font-weight: 700; border: 2px solid #b8dff2;
+    background: #fff; color: #17324f;
   }
-  .tbtn.primary { background: #a9e8c0; color: #0b2e23; border-color: #a9e8c0; }
+  .tbtn.primary { background: linear-gradient(135deg,#37c978,#0e9f8a); color: #fff; border-color: #37c978; }
   .min-row { display: flex; gap: 10px; align-items: center; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
   .min-row input {
-    width: 96px; min-height: 54px; border-radius: 12px; border: 2px solid #2c5c47;
-    background: #0b2e23; color: #eaf6ee; font-size: 22px; text-align: center; padding: 6px;
+    width: 96px; min-height: 54px; border-radius: 12px; border: 2px solid #b8dff2;
+    background: #fff; color: #17324f; font-size: 22px; text-align: center; padding: 6px;
   }
   .min-row label { font-size: 19px; }
 
@@ -112,11 +114,13 @@
   .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
   a.big {
     flex: 1 1 210px; min-height: 84px; border-radius: 20px; text-decoration: none;
-    background: #a9e8c0; color: #0b2e23; font-size: 26px; font-weight: 700;
+    background: linear-gradient(135deg,#37c978,#0e9f8a); color: #fff; font-size: 26px; box-shadow: 0 8px 20px rgba(23,50,79,.18); font-weight: 700;
     display: flex; align-items: center; justify-content: center; text-align: center; padding: 14px 10px;
   }
-  a.big.alt { background: #e8c766; color: #2a2103; }
-  a.big.dark { background: #123c2d; color: #eaf6ee; border: 2px solid #2c5c47; }
+  a.big.alt { background: linear-gradient(135deg,#ffb347,#ff7b54); color: #fff; }
+  .links a.big:nth-child(3) { background: linear-gradient(135deg,#ff4d6d,#c9184a); }
+  .links a.big:nth-child(5) { background: linear-gradient(135deg,#4cc9f0,#4361ee); }
+  a.big.dark { background: linear-gradient(135deg,#7b5ea7,#4361ee); color: #fff; border: 0; }
 
   .notes { margin-top: 14px; }
   .notes .card { flex: 1 1 100%; }
@@ -125,24 +129,24 @@
   /* Golf */
   .releases { display: flex; flex-wrap: wrap; gap: 14px; }
   .release {
-    flex: 1 1 260px; background: #a9e8c0; color: #0d2b1f; border-radius: 22px; padding: 20px 22px;
+    flex: 1 1 260px; background: linear-gradient(150deg,#d8f7c3,#a0e7e5); color: #17324f; box-shadow: 0 8px 22px rgba(23,50,79,.14); border-radius: 22px; padding: 20px 22px;
   }
   .release h2 { margin: 0 0 4px; font-size: 26px; }
   .release .tag { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
   .release p { font-size: 19px; line-height: 1.5; margin: 6px 0; }
-  .blocks { margin-top: 14px; background: #123c2d; border: 1px solid #2c5c47; border-radius: 22px; padding: 20px 22px; }
+  .blocks { margin-top: 14px; background: rgba(255,255,255,.9); border: 1px solid rgba(255,255,255,.95); box-shadow: 0 8px 22px rgba(23,50,79,.14); border-radius: 22px; padding: 20px 22px; }
   .blocks h2 { margin: 0 0 6px; font-size: 26px; }
-  .progress { font-size: 20px; color: #a9e8c0; margin-bottom: 10px; }
+  .progress { font-size: 20px; color: #0a7a4b; margin-bottom: 10px; }
   label.block {
     display: flex; align-items: center; gap: 16px; min-height: 68px; cursor: pointer;
     padding: 10px 12px; border-radius: 14px; font-size: 22px; line-height: 1.35;
   }
-  label.block:nth-child(even) { background: #0f3527; }
-  label.block input { width: 34px; height: 34px; flex: 0 0 auto; accent-color: #a9e8c0; }
-  label.block .mins { margin-left: auto; font-size: 20px; color: #a9e8c0; white-space: nowrap; padding-left: 10px; }
+  label.block:nth-child(even) { background: #eef8ff; }
+  label.block input { width: 34px; height: 34px; flex: 0 0 auto; accent-color: #0a7a4b; }
+  label.block .mins { margin-left: auto; font-size: 20px; color: #0a7a4b; white-space: nowrap; padding-left: 10px; }
   label.block.done .bname { text-decoration: line-through; opacity: 0.65; }
 
-  .foot { font-size: 17px; line-height: 1.55; color: #b9d8c4; margin: 20px 4px 6px; }
+  .foot { font-size: 17px; line-height: 1.55; color: #33506e; margin: 20px 4px 6px; }
 
   /* Night clock */
   #night {
@@ -242,8 +246,19 @@
     <div class="hero">
       <div class="hero-top">
         <div class="clockbox">
-          <div class="clock"><span class="t" id="clockT">--:--</span><span class="ampm" id="clockAP"></span></div>
-          <div class="date" id="clockDate"></div>
+          <svg class="analog" viewBox="0 0 200 200" role="img" aria-label="Analog clock">
+            <circle cx="100" cy="100" r="96" fill="#fffdf5" stroke="#ff7b54" stroke-width="7"/>
+            <circle cx="100" cy="100" r="84" fill="none" stroke="#ffd166" stroke-width="3"/>
+            <g id="clockTicks"></g>
+            <line id="hourHand" x1="100" y1="112" x2="100" y2="52" stroke="#17324f" stroke-width="10" stroke-linecap="round"/>
+            <line id="minHand" x1="100" y1="116" x2="100" y2="30" stroke="#0e7cc4" stroke-width="7" stroke-linecap="round"/>
+            <line id="secHand" x1="100" y1="118" x2="100" y2="24" stroke="#ff4d8d" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="100" cy="100" r="8" fill="#ff7b54" stroke="#fff" stroke-width="3"/>
+          </svg>
+          <div class="digital">
+            <div class="clock"><span class="t" id="clockT">--:--</span><span class="ampm" id="clockAP"></span></div>
+            <div class="date" id="clockDate"></div>
+          </div>
         </div>
         <div class="wx">
           <div class="place">Los Gatos</div>
@@ -516,6 +531,20 @@
   var DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
   var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
   function pad(n) { return (n < 10 ? "0" : "") + n; }
+  (function buildTicks() {
+    var g = $("clockTicks"), ns = "http://www.w3.org/2000/svg", cols = ["#ff4d8d","#ff7b54","#ffb347","#37c978","#0e9f8a","#0e7cc4","#4361ee","#7b5ea7","#c9184a","#f15bb5","#00bbf9","#00c49a"];
+    for (var i = 0; i < 12; i++) {
+      var a = i * Math.PI / 6, big = i % 3 === 0;
+      var ln = document.createElementNS(ns, "line");
+      ln.setAttribute("x1", 100 + Math.sin(a) * (big ? 70 : 76));
+      ln.setAttribute("y1", 100 - Math.cos(a) * (big ? 70 : 76));
+      ln.setAttribute("x2", 100 + Math.sin(a) * 84);
+      ln.setAttribute("y2", 100 - Math.cos(a) * 84);
+      ln.setAttribute("stroke", cols[i]); ln.setAttribute("stroke-width", big ? 7 : 4);
+      ln.setAttribute("stroke-linecap", "round");
+      g.appendChild(ln);
+    }
+  })();
   function tickClock() {
     var d = new Date(), h = d.getHours(), ap = h >= 12 ? "PM" : "AM";
     var h12 = h % 12; if (h12 === 0) h12 = 12;
@@ -524,6 +553,10 @@
     $("clockT").textContent = t; $("clockAP").textContent = ap; $("clockDate").textContent = ds;
     $("nightT").textContent = t + " " + ap; $("nightD").textContent = ds;
     $("hvTime").textContent = t + " " + ap + " · " + DAYS[d.getDay()];
+    var sec = d.getSeconds(), min = d.getMinutes() + sec / 60, hr = (d.getHours() % 12) + min / 60;
+    $("hourHand").setAttribute("transform", "rotate(" + (hr * 30) + " 100 100)");
+    $("minHand").setAttribute("transform", "rotate(" + (min * 6) + " 100 100)");
+    $("secHand").setAttribute("transform", "rotate(" + (sec * 6) + " 100 100)");
   }
   tickClock(); setInterval(tickClock, 1000);
 
