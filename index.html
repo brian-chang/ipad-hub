@@ -66,6 +66,15 @@
   .day .dcond { font-size: 20px; margin-top: 3px; }
   .day .dtemp { font-size: 23px; margin-top: 3px; }
   .day .drain { font-size: 19px; margin-top: 3px; }
+  .hours { display: flex; gap: 6px; margin-top: 18px; overflow-x: auto; padding-bottom: 8px;
+    -webkit-overflow-scrolling: touch; }
+  .hour { flex: 0 0 76px; text-align: center; padding: 8px 2px; border-radius: 14px;
+    background: rgba(255,255,255,.55); }
+  .hour .ht { font-size: 17px; font-weight: 700; }
+  .hour .hi { font-size: 26px; margin: 4px 0 2px; }
+  .hour .htemp { font-size: 20px; font-weight: 700; }
+  .hour .hrain { font-size: 15px; color: #1463b8; margin-top: 2px; }
+  .hours-label { font-size: 19px; font-weight: 700; margin-top: 20px; }
   .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 18px; }
   .pill {
     min-height: 58px; border-radius: 999px; padding: 10px 26px; font-size: 21px; font-weight: 700;
@@ -294,6 +303,8 @@
           <div class="detail" id="wxDetail"></div>
         </div>
       </div>
+      <div class="hours-label">Next 24 hours</div>
+      <div class="hours" id="wxHours"></div>
       <div class="days" id="wxDays"></div>
       <div class="hero-actions">
         <button class="pill" id="wxRefresh" type="button">Refresh weather</button>
@@ -623,6 +634,7 @@
   /* ---------- Weather (Open-Meteo, direct fetch) ---------- */
   var WX_URL = "https://api.open-meteo.com/v1/forecast?latitude=37.2358&longitude=-121.9624" +
     "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m" +
+    "&hourly=temperature_2m,weather_code,precipitation_probability" +
     "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset" +
     "&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FLos_Angeles&forecast_days=3";
   function wxLabel(c, maxF) {
@@ -643,6 +655,19 @@
     if (c === 95) return "Thunderstorm";
     if (c === 96 || c === 99) return "Thunderstorm, hail";
     return "—";
+  }
+  function wxIcon(c) {
+    if (c === 0) return "☀️";
+    if (c === 1) return "🌤️";
+    if (c === 2) return "⛅";
+    if (c === 3) return "☁️";
+    if (c === 45 || c === 48) return "🌫️";
+    if (c >= 51 && c <= 57) return "🌦️";
+    if (c >= 61 && c <= 67) return "🌧️";
+    if ((c >= 71 && c <= 77) || c === 85 || c === 86) return "❄️";
+    if (c >= 80 && c <= 82) return "🌦️";
+    if (c >= 95) return "⛈️";
+    return "🌡️";
   }
   function fmtTime(iso) { /* "2026-12-31T07:21" -> "7:21 AM" */
     var t = iso.split("T")[1] || "", p = t.split(":"), h = parseInt(p[0], 10);
@@ -678,6 +703,23 @@
         '<div class="drain">Rain ' + Math.round(d.precipitation_probability_max[i] || 0) + '%</div></div>';
     }
     $("wxDays").innerHTML = html;
+    if (data.hourly && data.hourly.time) {
+      var hh = data.hourly, start = 0, curHour = (c.time || "").slice(0, 13);
+      for (var j = 0; j < hh.time.length; j++) {
+        if (hh.time[j].slice(0, 13) >= curHour) { start = j; break; }
+      }
+      var hhtml = "";
+      for (var k = start; k < Math.min(start + 24, hh.time.length); k++) {
+        var hr = parseInt(hh.time[k].split("T")[1].split(":")[0], 10);
+        var hap = hr >= 12 ? "PM" : "AM", h12 = hr % 12; if (h12 === 0) h12 = 12;
+        var rain = Math.round(hh.precipitation_probability[k] || 0);
+        hhtml += '<div class="hour"><div class="ht">' + (k === start ? "Now" : h12 + " " + hap) + '</div>' +
+          '<div class="hi">' + wxIcon(hh.weather_code[k]) + '</div>' +
+          '<div class="htemp">' + Math.round(hh.temperature_2m[k]) + '°</div>' +
+          '<div class="hrain">' + (rain > 0 ? "💧" + rain + "%" : "&nbsp;") + '</div></div>';
+      }
+      $("wxHours").innerHTML = hhtml;
+    }
     var u = new Date(updatedMs);
     var uh = u.getHours(), uap = uh >= 12 ? "PM" : "AM", uh12 = uh % 12; if (uh12 === 0) uh12 = 12;
     $("wxSrc").textContent = "Source: Open-Meteo · Sunrise " + fmtTime(d.sunrise[0]) +
