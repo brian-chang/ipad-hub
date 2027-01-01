@@ -485,6 +485,9 @@
 
   /* ---------- Full screen ---------- */
   var fsBtn = $("fsBtn");
+  var isStandalone = window.navigator.standalone === true ||
+    (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  if (isStandalone) { fsBtn.style.display = "none"; $("fsHint").style.display = "none"; }
   function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
   function syncFsBtn() { fsBtn.textContent = fsElement() ? "⛶ Exit full screen" : "⛶ Full screen"; }
   document.addEventListener("fullscreenchange", syncFsBtn);
@@ -532,7 +535,9 @@
     "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m" +
     "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset" +
     "&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FLos_Angeles&forecast_days=3";
-  function wxLabel(c) {
+  function wxLabel(c, maxF) {
+    if ((c === 71 || c === 73 || c === 75 || c === 77 || c === 85 || c === 86) &&
+        typeof maxF === "number" && maxF > 40) return "Rain";
     if (c === 0) return "Clear";
     if (c === 1) return "Mostly clear";
     if (c === 2) return "Partly cloudy";
@@ -578,7 +583,7 @@
         name = DAYS[dt.getDay()];
       }
       html += '<div class="day"><div class="dname">' + name + '</div>' +
-        '<div class="dcond">' + wxLabel(d.weather_code[i]) + '</div>' +
+        '<div class="dcond">' + wxLabel(d.weather_code[i], d.temperature_2m_max[i]) + '</div>' +
         '<div class="dtemp">' + Math.round(d.temperature_2m_max[i]) + '° / ' + Math.round(d.temperature_2m_min[i]) + '°</div>' +
         '<div class="drain">Rain ' + Math.round(d.precipitation_probability_max[i] || 0) + '%</div></div>';
     }
