@@ -247,13 +247,13 @@
       <div class="hero-top">
         <div class="clockbox">
           <svg class="analog" viewBox="0 0 200 200" role="img" aria-label="Analog clock">
-            <circle cx="100" cy="100" r="96" fill="#fffdf5" stroke="#ff7b54" stroke-width="7"/>
-            <circle cx="100" cy="100" r="84" fill="none" stroke="#ffd166" stroke-width="3"/>
+            <circle cx="100" cy="100" r="96" fill="#ffffff" stroke="#222222" stroke-width="8"/>
+            <circle cx="100" cy="100" r="86" fill="none" stroke="#dddddd" stroke-width="2"/>
             <g id="clockTicks"></g>
-            <line id="hourHand" x1="100" y1="112" x2="100" y2="52" stroke="#17324f" stroke-width="10" stroke-linecap="round"/>
-            <line id="minHand" x1="100" y1="116" x2="100" y2="30" stroke="#0e7cc4" stroke-width="7" stroke-linecap="round"/>
-            <line id="secHand" x1="100" y1="118" x2="100" y2="24" stroke="#ff4d8d" stroke-width="3" stroke-linecap="round"/>
-            <circle cx="100" cy="100" r="8" fill="#ff7b54" stroke="#fff" stroke-width="3"/>
+            <line id="hourHand" x1="100" y1="112" x2="100" y2="54" stroke="#111111" stroke-width="9" stroke-linecap="round"/>
+            <line id="minHand" x1="100" y1="116" x2="100" y2="32" stroke="#111111" stroke-width="6" stroke-linecap="round"/>
+            <line id="secHand" x1="100" y1="118" x2="100" y2="26" stroke="#c0392b" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="100" cy="100" r="7" fill="#111111" stroke="#fff" stroke-width="2"/>
           </svg>
           <div class="digital">
             <div class="clock"><span class="t" id="clockT">--:--</span><span class="ampm" id="clockAP"></span></div>
@@ -532,17 +532,30 @@
   var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   (function buildTicks() {
-    var g = $("clockTicks"), ns = "http://www.w3.org/2000/svg", cols = ["#ff4d8d","#ff7b54","#ffb347","#37c978","#0e9f8a","#0e7cc4","#4361ee","#7b5ea7","#c9184a","#f15bb5","#00bbf9","#00c49a"];
-    for (var i = 0; i < 12; i++) {
-      var a = i * Math.PI / 6, big = i % 3 === 0;
+    var g = $("clockTicks"), ns = "http://www.w3.org/2000/svg";
+    for (var m = 0; m < 60; m++) {
+      var a = m * Math.PI / 30, big = m % 5 === 0;
       var ln = document.createElementNS(ns, "line");
-      ln.setAttribute("x1", 100 + Math.sin(a) * (big ? 70 : 76));
-      ln.setAttribute("y1", 100 - Math.cos(a) * (big ? 70 : 76));
-      ln.setAttribute("x2", 100 + Math.sin(a) * 84);
-      ln.setAttribute("y2", 100 - Math.cos(a) * 84);
-      ln.setAttribute("stroke", cols[i]); ln.setAttribute("stroke-width", big ? 7 : 4);
-      ln.setAttribute("stroke-linecap", "round");
+      ln.setAttribute("x1", 100 + Math.sin(a) * (big ? 78 : 83));
+      ln.setAttribute("y1", 100 - Math.cos(a) * (big ? 78 : 83));
+      ln.setAttribute("x2", 100 + Math.sin(a) * 88);
+      ln.setAttribute("y2", 100 - Math.cos(a) * 88);
+      ln.setAttribute("stroke", "#222222");
+      ln.setAttribute("stroke-width", big ? 4 : 1.6);
       g.appendChild(ln);
+    }
+    for (var h = 1; h <= 12; h++) {
+      var ha = h * Math.PI / 6;
+      var tx = document.createElementNS(ns, "text");
+      tx.setAttribute("x", 100 + Math.sin(ha) * 64);
+      tx.setAttribute("y", 100 - Math.cos(ha) * 64 + 9);
+      tx.setAttribute("text-anchor", "middle");
+      tx.setAttribute("font-family", "Georgia, 'Times New Roman', serif");
+      tx.setAttribute("font-size", "26");
+      tx.setAttribute("font-weight", "700");
+      tx.setAttribute("fill", "#111111");
+      tx.textContent = h;
+      g.appendChild(tx);
     }
   })();
   function tickClock() {
