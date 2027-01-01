@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="iPad Hub">
+<meta name="theme-color" content="#0b2e23">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>iPad Hub — Home, Golf, Read &amp; Watch</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #0b2e23; color: #eaf6ee;
+    font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    padding: max(env(safe-area-inset-top, 0px), 14px) 16px max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px), 20px);
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  button, a.btn, input[type="text"], input[type="number"] { font: inherit; }
+  button { cursor: pointer; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tab {
+    flex: 1 1 150px; min-height: 64px; border-radius: 999px; border: 2px solid #2c5c47;
+    background: #123c2d; color: #eaf6ee; font-size: 24px; font-weight: 700; padding: 10px 8px;
+  }
+  .tab[aria-selected="true"] { background: #a9e8c0; color: #0b2e23; border-color: #a9e8c0; }
+  .tab.fs { flex: 0 1 190px; background: #e8c766; border-color: #e8c766; color: #2a2103; font-size: 20px; }
+  .hint {
+    display: none; background: #fff3cd; color: #4a3a05; border-radius: 14px;
+    padding: 14px 18px; font-size: 18px; line-height: 1.45; margin-bottom: 14px;
+  }
+  .hint.show { display: block; }
+
+  section.mode { display: none; }
+  section.mode.active { display: block; }
+
+  /* Home hero */
+  .hero {
+    background: #a9e8c0; color: #0d2b1f; border-radius: 26px; padding: 26px 30px 20px;
+  }
+  .hero-top { display: flex; flex-wrap: wrap; gap: 12px 30px; align-items: flex-start; }
+  .clockbox { flex: 1 1 380px; min-width: 280px; }
+  .clock { font-family: Georgia, "Times New Roman", serif; font-weight: 700; line-height: 1; }
+  .clock .t { font-size: 118px; letter-spacing: -2px; }
+  .clock .ampm { font-size: 44px; margin-left: 8px; }
+  .date { font-size: 27px; margin-top: 8px; }
+  .wx { flex: 0 1 340px; min-width: 260px; text-align: right; margin-left: auto; }
+  .wx .place { font-size: 22px; }
+  .wx .temp { font-family: Georgia, "Times New Roman", serif; font-weight: 700; font-size: 84px; line-height: 1.05; }
+  .wx .cond { font-size: 27px; }
+  .wx .detail { font-size: 19px; line-height: 1.5; margin-top: 4px; }
+  .days { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .day { flex: 1 1 180px; text-align: center; padding: 6px 4px; }
+  .day .dname { font-size: 23px; font-weight: 700; }
+  .day .dcond { font-size: 20px; margin-top: 3px; }
+  .day .dtemp { font-size: 23px; margin-top: 3px; }
+  .day .drain { font-size: 19px; margin-top: 3px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 18px; }
+  .pill {
+    min-height: 58px; border-radius: 999px; padding: 10px 26px; font-size: 21px; font-weight: 700;
+    border: 2px solid #0d2b1f; background: #0d2b1f; color: #eaf6ee;
+  }
+  .pill.ghost { background: transparent; color: #0d2b1f; }
+  .src { font-size: 17px; }
+  .wxfail { display: none; font-size: 18px; line-height: 1.45; margin-top: 12px; }
+  .wxfail.show { display: block; }
+
+  /* Cards below hero */
+  .grid { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; }
+  .card {
+    flex: 1 1 320px; background: #123c2d; border: 1px solid #2c5c47;
+    border-radius: 22px; padding: 20px 22px;
+  }
+  .card h2 { margin: 0 0 10px; font-size: 25px; }
+  .card p { font-size: 19px; line-height: 1.5; margin: 8px 0; }
+  .plan-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .plan-row input {
+    flex: 1 1 220px; min-height: 58px; border-radius: 14px; border: 2px solid #2c5c47;
+    background: #0b2e23; color: #eaf6ee; font-size: 21px; padding: 8px 14px;
+  }
+  .saved { font-size: 18px; color: #a9e8c0; min-height: 24px; margin-top: 8px; }
+
+  .timer-big {
+    font-family: Georgia, "Times New Roman", serif; font-size: 72px; font-weight: 700;
+    line-height: 1.1; text-align: center; margin: 4px 0 10px;
+  }
+  .timer-big.done { color: #e8c766; }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .tbtn {
+    min-height: 56px; min-width: 84px; border-radius: 999px; padding: 8px 20px;
+    font-size: 20px; font-weight: 700; border: 2px solid #2c5c47;
+    background: #0b2e23; color: #eaf6ee;
+  }
+  .tbtn.primary { background: #a9e8c0; color: #0b2e23; border-color: #a9e8c0; }
+  .min-row { display: flex; gap: 10px; align-items: center; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+  .min-row input {
+    width: 96px; min-height: 54px; border-radius: 12px; border: 2px solid #2c5c47;
+    background: #0b2e23; color: #eaf6ee; font-size: 22px; text-align: center; padding: 6px;
+  }
+  .min-row label { font-size: 19px; }
+
+  /* Big link buttons */
+  .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+  a.big {
+    flex: 1 1 210px; min-height: 84px; border-radius: 20px; text-decoration: none;
+    background: #a9e8c0; color: #0b2e23; font-size: 26px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; text-align: center; padding: 14px 10px;
+  }
+  a.big.alt { background: #e8c766; color: #2a2103; }
+  a.big.dark { background: #123c2d; color: #eaf6ee; border: 2px solid #2c5c47; }
+
+  .notes { margin-top: 14px; }
+  .notes .card { flex: 1 1 100%; }
+  .warn { border-color: #e8c766 !important; }
+
+  /* Golf */
+  .releases { display: flex; flex-wrap: wrap; gap: 14px; }
+  .release {
+    flex: 1 1 260px; background: #a9e8c0; color: #0d2b1f; border-radius: 22px; padding: 20px 22px;
+  }
+  .release h2 { margin: 0 0 4px; font-size: 26px; }
+  .release .tag { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  .release p { font-size: 19px; line-height: 1.5; margin: 6px 0; }
+  .blocks { margin-top: 14px; background: #123c2d; border: 1px solid #2c5c47; border-radius: 22px; padding: 20px 22px; }
+  .blocks h2 { margin: 0 0 6px; font-size: 26px; }
+  .progress { font-size: 20px; color: #a9e8c0; margin-bottom: 10px; }
+  label.block {
+    display: flex; align-items: center; gap: 16px; min-height: 68px; cursor: pointer;
+    padding: 10px 12px; border-radius: 14px; font-size: 22px; line-height: 1.35;
+  }
+  label.block:nth-child(even) { background: #0f3527; }
+  label.block input { width: 34px; height: 34px; flex: 0 0 auto; accent-color: #a9e8c0; }
+  label.block .mins { margin-left: auto; font-size: 20px; color: #a9e8c0; white-space: nowrap; padding-left: 10px; }
+  label.block.done .bname { text-decoration: line-through; opacity: 0.65; }
+
+  .foot { font-size: 17px; line-height: 1.55; color: #b9d8c4; margin: 20px 4px 6px; }
+
+  /* Night clock */
+  #night {
+    display: none; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50;
+    background: #000; color: #7fae8f; text-align: center; cursor: pointer;
+    padding-top: 22vh;
+  }
+  #night.show { display: block; }
+  #night .nt { font-family: Georgia, "Times New Roman", serif; font-size: 150px; font-weight: 700; line-height: 1; }
+  #night .nd { font-size: 30px; margin-top: 14px; }
+  #night .tap { font-size: 19px; margin-top: 42px; color: #4d6b58; }
+
+  /* ---------- Homeview (Apple Home style) ---------- */
+  .hv {
+    border-radius: 30px; padding: 26px 26px 22px; color: #fff;
+    background:
+      radial-gradient(ellipse 90% 60% at 15% 0%, rgba(255,190,90,.55), rgba(255,190,90,0) 60%),
+      radial-gradient(ellipse 80% 70% at 90% 20%, rgba(90,170,255,.5), rgba(90,170,255,0) 65%),
+      radial-gradient(ellipse 100% 80% at 50% 110%, rgba(60,200,140,.45), rgba(60,200,140,0) 60%),
+      linear-gradient(160deg, #2b4a6f 0%, #173a2e 55%, #0d2b1f 100%);
+  }
+  .hv h2.room { font-size: 26px; margin: 26px 2px 12px; }
+  .hv-status { display: flex; flex-wrap: wrap; gap: 8px 26px; align-items: baseline; }
+  .hv-status .big { font-size: 34px; font-weight: 700; }
+  .hv-status .sub { font-size: 21px; opacity: .92; }
+  .hv-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .hv-chip {
+    flex: 1 1 200px; border-radius: 18px; padding: 14px 18px;
+    background: rgba(255,255,255,.22); color: #fff; text-align: left; border: 0;
+    font-size: 20px; font-weight: 700; min-height: 64px;
+  }
+  .hv-chip .s { display: block; font-size: 17px; font-weight: 400; opacity: .9; margin-top: 2px; }
+  .hv-tiles { display: flex; flex-wrap: wrap; gap: 12px; }
+  .hv-tile {
+    flex: 1 1 300px; border-radius: 22px; padding: 18px; min-height: 128px;
+    background: rgba(255,255,255,.88); color: #1c1c1e; text-decoration: none; display: block;
+  }
+  .hv-tile .ic {
+    width: 52px; height: 52px; border-radius: 50%; font-size: 28px; line-height: 52px;
+    text-align: center; background: #e8e8ec; margin-bottom: 10px;
+  }
+  .hv-tile .nm { font-size: 23px; font-weight: 700; }
+  .hv-tile .st { font-size: 18px; color: #555; margin-top: 3px; line-height: 1.4; }
+  .hv-tile .go { font-size: 18px; font-weight: 700; color: #0a6c3c; margin-top: 8px; }
+  .hv-scene {
+    flex: 1 1 220px; border-radius: 22px; padding: 18px; min-height: 104px; border: 0;
+    background: rgba(255,255,255,.88); color: #1c1c1e; text-align: left;
+  }
+  .hv-scene .ic { font-size: 32px; }
+  .hv-scene .nm { font-size: 23px; font-weight: 700; margin-top: 6px; }
+  .hv-scene[aria-pressed="true"] { background: #ffd60a; }
+  .hv-panel {
+    margin-top: 14px; border-radius: 22px; padding: 20px 22px;
+    background: rgba(255,255,255,.92); color: #1c1c1e;
+  }
+  .hv-panel h3 { margin: 0 0 6px; font-size: 26px; }
+  .hv-panel p { font-size: 19px; line-height: 1.5; margin: 8px 0; }
+  .hv-panel label.block { font-size: 21px; }
+  .hv-panel label.block:nth-child(even) { background: rgba(0,0,0,.05); }
+  .hv-panel .btnrow { justify-content: flex-start; margin-top: 12px; }
+  .hv-panel a.tbtn, .hv-panel button.tbtn { text-decoration: none; display: inline-flex; align-items: center; }
+  .hv-rows { border-radius: 22px; background: rgba(255,255,255,.88); color: #1c1c1e; padding: 6px 18px; }
+  .hv-row {
+    display: flex; align-items: center; gap: 14px; min-height: 66px; padding: 8px 2px;
+    font-size: 21px; text-decoration: none; color: #1c1c1e;
+  }
+  .hv-row + .hv-row { border-top: 1px solid rgba(0,0,0,.1); }
+  .hv-row .ic { font-size: 28px; }
+  .hv-row .st { margin-left: auto; font-size: 17px; color: #666; text-align: right; }
+  .hv-note { font-size: 18px; line-height: 1.55; margin: 22px 4px 2px; opacity: .95; }
+
+  @media (max-width: 700px) {
+    .clock .t { font-size: 82px; }
+    .clock .ampm { font-size: 32px; }
+    .wx { text-align: left; margin-left: 0; }
+    .wx .temp { font-size: 64px; }
+    .tab { font-size: 20px; min-height: 58px; }
+    #night .nt { font-size: 92px; }
+    .timer-big { font-size: 56px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="hub">
+
+  <nav class="tabs" aria-label="Hub modes">
+    <button class="tab" id="tab-home" aria-selected="true" type="button">🏠 Home</button>
+    <button class="tab" id="tab-golf" aria-selected="false" type="button">⛳ Golf</button>
+    <button class="tab" id="tab-read" aria-selected="false" type="button">📖 Read &amp; Watch</button>
+    <button class="tab" id="tab-homeview" aria-selected="false" type="button">🏡 Homeview</button>
+    <button class="tab fs" id="fsBtn" type="button">⛶ Full screen</button>
+  </nav>
+  <div class="hint" id="fsHint">Full screen was refused by Safari. Fallback: tap <strong>aA</strong> at the left of Safari&rsquo;s address bar, then <strong>Hide Toolbar</strong>. Tap the top edge of the screen to bring the toolbar back. Best fix: open this page in Safari, tap Share &rarr; <strong>Add to Home Screen</strong>, then launch it from the Home Screen icon &mdash; it opens full screen with no toolbar at all.</div>
+
+  <!-- ============ HOME ============ -->
+  <section class="mode active" id="mode-home">
+    <div class="hero">
+      <div class="hero-top">
+        <div class="clockbox">
+          <div class="clock"><span class="t" id="clockT">--:--</span><span class="ampm" id="clockAP"></span></div>
+          <div class="date" id="clockDate"></div>
+        </div>
+        <div class="wx">
+          <div class="place">Los Gatos</div>
+          <div class="temp" id="wxTemp">--&deg;F</div>
+          <div class="cond" id="wxCond">Loading weather&hellip;</div>
+          <div class="detail" id="wxDetail"></div>
+        </div>
+      </div>
+      <div class="days" id="wxDays"></div>
+      <div class="hero-actions">
+        <button class="pill" id="wxRefresh" type="button">Refresh weather</button>
+        <button class="pill ghost" id="nightBtn" type="button">🌙 Night clock</button>
+        <span class="src" id="wxSrc">Source: Open-Meteo</span>
+      </div>
+      <div class="wxfail" id="wxFail"></div>
+    </div>
+
+    <div class="links">
+      <a class="big" href="https://open.spotify.com/">🎵 Spotify</a>
+      <a class="big alt" href="https://music.amazon.com/">🎶 Amazon Music</a>
+      <a class="big dark" href="https://www.youtube.com/">▶ YouTube</a>
+      <a class="big alt" href="https://www.allrecipes.com/">🍳 Recipes</a>
+      <a class="big dark" href="https://www.weather.gov/">🌦 Weather</a>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Next tee time / plan</h2>
+        <div class="plan-row">
+          <input type="text" id="planInput" placeholder="e.g. Sun 11:00 AM — Almaden" autocomplete="off">
+          <button class="tbtn primary" id="planSave" type="button">Save</button>
+        </div>
+        <div class="saved" id="planSaved"></div>
+        <p>Saved on this iPad only. Keep it to tee times and simple plans &mdash; nothing private.</p>
+      </div>
+
+      <div class="card">
+        <h2>Kitchen timer</h2>
+        <div class="timer-big" id="ktDisplay">10:00</div>
+        <div class="btnrow">
+          <button class="tbtn" type="button" data-kt="5">5 min</button>
+          <button class="tbtn" type="button" data-kt="10">10 min</button>
+          <button class="tbtn" type="button" data-kt="15">15 min</button>
+          <button class="tbtn" type="button" data-kt="30">30 min</button>
+        </div>
+        <div class="min-row">
+          <label for="ktMins">Minutes</label>
+          <input type="number" id="ktMins" min="1" max="240" value="10">
+          <button class="tbtn primary" id="ktStart" type="button">Start</button>
+          <button class="tbtn" id="ktReset" type="button">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid notes">
+      <div class="card">
+        <h2>Battery care (weak battery, plugged-in duty)</h2>
+        <p>Keep it plugged in on the stand while in use, brightness about a third. Put the charger on a plug schedule &mdash; on during the day, off overnight &mdash; so it isn&rsquo;t sitting at 100% making heat around the clock. If the screen ever lifts, bulges, or the iPad rocks on a flat table, stop charging it and recycle it instead.</p>
+        <p><strong>No banking, no primary email on this iPad.</strong> iPadOS 16 no longer gets regular security updates. Music, recipes, weather, books and video are fine.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GOLF ============ -->
+  <section class="mode" id="mode-golf">
+    <div class="releases">
+      <div class="release">
+        <h2>Release 1</h2>
+        <div class="tag">Chip &amp; run</div>
+        <p>Low flight, lands early, releases and runs out to the hole. The stock shot when there&rsquo;s green to work with and nothing to carry.</p>
+        <p>Think: land it short, let the ground do the work.</p>
+      </div>
+      <div class="release">
+        <h2>Release 2</h2>
+        <div class="tag">Spin</div>
+        <p>Mid flight with check &mdash; the ball grips and slows on landing instead of running through. For tighter pins with some green beyond.</p>
+        <p>Think: fly it closer, let the spin hold it.</p>
+      </div>
+      <div class="release">
+        <h2>Release 3</h2>
+        <div class="tag">Lob</div>
+        <p>High, soft, drops and stops. Over a bunker or rough to a short-sided pin where the ball has to land dead.</p>
+        <p>Think: height is the brake.</p>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Session timer — 45 minutes</h2>
+        <div class="timer-big" id="gtDisplay">45:00</div>
+        <div class="btnrow">
+          <button class="tbtn primary" id="gtStart" type="button">Start</button>
+          <button class="tbtn" id="gtReset" type="button">Reset</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Swing video</h2>
+        <p>Prop the iPad on its stand behind or beside you to record chipping and pitching &mdash; big screen makes review easy.</p>
+        <p>For full swings, your iPhone camera is much better; use the iPad as the playback screen.</p>
+      </div>
+    </div>
+
+    <div class="blocks">
+      <h2>45-minute Dan Grieve session</h2>
+      <div class="progress" id="blockProgress"></div>
+      <div id="blockList"></div>
+      <div class="btnrow" style="margin-top:14px;">
+        <button class="tbtn" id="blocksReset" type="button">Clear all checks</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ READ & WATCH ============ -->
+  <section class="mode" id="mode-read">
+    <div class="links" style="margin-top:0;">
+      <a class="big" href="https://read.amazon.com/">📚 Kindle</a>
+      <a class="big dark" href="https://libbyapp.com/">🏛 Libby</a>
+      <a class="big alt" href="https://www.netflix.com/">🎬 Netflix</a>
+      <a class="big dark" href="https://www.youtube.com/">▶ YouTube</a>
+      <a class="big" href="https://open.spotify.com/">🎵 Spotify</a>
+      <a class="big alt" href="https://music.amazon.com/">🎶 Amazon Music</a>
+    </div>
+
+    <div class="grid notes">
+      <div class="card">
+        <h2>Apple Books</h2>
+        <p>The Books app already on the iPad still works &mdash; open it from the Home Screen for your library and PDFs. Kindle, Netflix and YouTube run here in Safari because their current apps need a newer iPadOS than this iPad can install.</p>
+      </div>
+      <div class="card warn">
+        <h2>⚠ Don&rsquo;t delete apps that still work</h2>
+        <p>YouTube, Kindle, Netflix, Amazon Music, Alexa and Google Home can&rsquo;t be freshly installed on iPadOS 16 anymore &mdash; if an app is on the iPad and works, keep it and update it instead (App Store &rarr; your photo &rarr; Update All). Spotify and Libby still install fine.</p>
+      </div>
+      <div class="card">
+        <h2>Reading away from the outlet</h2>
+        <p>The battery is weak, so download books and shows first while plugged in, then read offline &mdash; downloads sip power compared with streaming. A power bank in the chair-side drawer turns a short session into a long one. Low Power Mode (Settings &rarr; Battery) and brightness at a third stretch it further.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOMEVIEW ============ -->
+  <section class="mode" id="mode-homeview">
+    <div class="hv">
+      <div class="hv-status">
+        <span class="big">Los Gatos <span id="hvTemp">--&deg;F</span></span>
+        <span class="sub" id="hvCond">Loading weather&hellip;</span>
+        <span class="sub" id="hvTime"></span>
+      </div>
+      <div class="hv-chips">
+        <button class="hv-chip" type="button" data-hv-jump="hv-favorites">🌡 Climate<span class="s">Nest shortcut — not live state</span></button>
+        <button class="hv-chip" type="button" data-hv-jump="hv-backyard">💧 Water<span class="s">B-hyve &amp; fountain shortcuts</span></button>
+        <button class="hv-chip" type="button" data-hv-jump="hv-favorites">📷 Cameras<span class="s">Nest shortcut — not a live feed</span></button>
+        <button class="hv-chip" type="button" data-hv-jump="hv-scenes">💡 Scenes<span class="s">Checklists &amp; shortcuts</span></button>
+      </div>
+
+      <h2 class="room" id="hv-scenes">Scenes</h2>
+      <div class="hv-tiles" id="hvSceneTiles">
+        <button class="hv-scene" type="button" data-scene="morning" aria-pressed="false"><div class="ic">🌅</div><div class="nm">Good Morning</div></button>
+        <button class="hv-scene" type="button" data-scene="golfday" aria-pressed="false"><div class="ic">⛳</div><div class="nm">Golf Day</div></button>
+        <button class="hv-scene" type="button" data-scene="movie" aria-pressed="false"><div class="ic">🎬</div><div class="nm">Movie Night</div></button>
+        <button class="hv-scene" type="button" data-scene="night" aria-pressed="false"><div class="ic">🌙</div><div class="nm">Good Night</div></button>
+      </div>
+      <div class="hv-panel" id="hvScenePanel" style="display:none;"></div>
+
+      <h2 class="room" id="hv-favorites">Favorite Accessories</h2>
+      <div class="hv-tiles">
+        <a class="hv-tile" href="https://home.nest.com/">
+          <div class="ic">🌡</div><div class="nm">Nest Thermostat</div>
+          <div class="st">Shortcut only — this page can't read or set the temperature.</div>
+          <div class="go">Open Nest on the web &rarr;</div>
+        </a>
+        <a class="hv-tile" href="https://home.nest.com/">
+          <div class="ic">📷</div><div class="nm">Nest Cameras</div>
+          <div class="st">Shortcut only — no live feed on this page. Nest web retires Jan 25, 2027 and moves to Google Home.</div>
+          <div class="go">Open Nest on the web &rarr;</div>
+        </a>
+        <div class="hv-tile">
+          <div class="ic">💧</div><div class="nm">B-hyve Irrigation</div>
+          <div class="st">Control in the Orbit B-hyve app on iPhone — no web control this page can use.</div>
+        </div>
+        <div class="hv-tile">
+          <div class="ic">⛲</div><div class="nm">Fountain Pump</div>
+          <div class="st">Tapo P400M outdoor plug. Switch it in the Tapo app on iPhone — this tile doesn't turn it on or off.</div>
+        </div>
+        <a class="hv-tile" href="https://alexa.amazon.com/">
+          <div class="ic">🔊</div><div class="nm">Alexa Appliances</div>
+          <div class="st">Shortcut to Alexa on the web; switching still happens there or in the Alexa app.</div>
+          <div class="go">Open Alexa on the web &rarr;</div>
+        </a>
+      </div>
+
+      <h2 class="room">Kitchen</h2>
+      <div class="hv-rows">
+        <a class="hv-row" href="https://alexa.amazon.com/"><span class="ic">🔊</span>Alexa appliances<span class="st">Alexa web &rarr;</span></a>
+        <button class="hv-row" type="button" data-hv-mode="home" style="width:100%;background:none;border:0;border-top:1px solid rgba(0,0,0,.1);text-align:left;"><span class="ic">⏲</span>Kitchen timer<span class="st">Home tab &rarr;</span></button>
+      </div>
+
+      <h2 class="room">Living Room</h2>
+      <div class="hv-rows">
+        <a class="hv-row" href="https://home.nest.com/"><span class="ic">📷</span>Nest cameras<span class="st">Nest web &rarr;</span></a>
+        <a class="hv-row" href="https://home.nest.com/"><span class="ic">🌡</span>Nest thermostat<span class="st">Nest web &rarr;</span></a>
+        <button class="hv-row" type="button" data-hv-mode="read" style="width:100%;background:none;border:0;border-top:1px solid rgba(0,0,0,.1);text-align:left;"><span class="ic">🎬</span>Movie &amp; reading<span class="st">Read &amp; Watch tab &rarr;</span></button>
+      </div>
+
+      <h2 class="room" id="hv-backyard">Backyard</h2>
+      <div class="hv-rows">
+        <div class="hv-row"><span class="ic">⛲</span>Fountain pump (Tapo P400M)<span class="st">Tapo app on iPhone</span></div>
+        <div class="hv-row"><span class="ic">💧</span>B-hyve irrigation<span class="st">B-hyve app on iPhone</span></div>
+      </div>
+
+      <p class="hv-note"><strong>This is a dashboard of shortcuts, not a controller.</strong> Nest/Google Home, Alexa, B-hyve and Tapo don't offer a public web control this page can use, so nothing here switches a device on or off — tapping a tile opens that service (or tells you which app to use). Nest's app and home.nest.com retire Jan 25, 2027, moving to Google Home. If you add HomeKit gear later, Apple's own Home app becomes the real controller and this view stays the big-button front door.</p>
+    </div>
+  </section>
+
+  <p class="foot">Standalone hub for the old iPad: weather fetches directly from Open-Meteo on this device, and your plan, practice and scene checks save on this iPad only. To install: open this page in Safari &rarr; Share &rarr; Add to Home Screen, then launch from the icon for true full screen.</p>
+</div>
+
+<div id="night" role="button" aria-label="Night clock — tap to exit">
+  <div class="nt" id="nightT">--:--</div>
+  <div class="nd" id="nightD"></div>
+  <div class="tap">Tap anywhere to exit</div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  function $(id) { return document.getElementById(id); }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+
+  /* ---------- Tabs ---------- */
+  var modes = ["home", "golf", "read", "homeview"];
+  modes.forEach(function (m) {
+    $("tab-" + m).addEventListener("click", function () {
+      modes.forEach(function (x) {
+        $("mode-" + x).className = "mode" + (x === m ? " active" : "");
+        $("tab-" + x).setAttribute("aria-selected", x === m ? "true" : "false");
+      });
+      window.scrollTo(0, 0);
+    });
+  });
+
+  /* ---------- Full screen ---------- */
+  var fsBtn = $("fsBtn");
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function syncFsBtn() { fsBtn.textContent = fsElement() ? "⛶ Exit full screen" : "⛶ Full screen"; }
+  document.addEventListener("fullscreenchange", syncFsBtn);
+  document.addEventListener("webkitfullscreenchange", syncFsBtn);
+  fsBtn.addEventListener("click", function () {
+    var hint = $("fsHint");
+    hint.className = "hint";
+    try {
+      if (fsElement()) {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        return;
+      }
+      var el = document.documentElement;
+      var p = null;
+      if (el.requestFullscreen) p = el.requestFullscreen();
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      else { hint.className = "hint show"; return; }
+      if (p && p.catch) p.catch(function () { hint.className = "hint show"; });
+      setTimeout(function () { if (!fsElement()) hint.className = "hint show"; syncFsBtn(); }, 600);
+    } catch (e) { hint.className = "hint show"; }
+  });
+
+  /* ---------- Clock ---------- */
+  var DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function tickClock() {
+    var d = new Date(), h = d.getHours(), ap = h >= 12 ? "PM" : "AM";
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    var t = h12 + ":" + pad(d.getMinutes());
+    var ds = DAYS[d.getDay()] + ", " + MONTHS[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear();
+    $("clockT").textContent = t; $("clockAP").textContent = ap; $("clockDate").textContent = ds;
+    $("nightT").textContent = t + " " + ap; $("nightD").textContent = ds;
+    $("hvTime").textContent = t + " " + ap + " · " + DAYS[d.getDay()];
+  }
+  tickClock(); setInterval(tickClock, 1000);
+
+  /* ---------- Night clock ---------- */
+  $("nightBtn").addEventListener("click", function () { $("night").className = "show"; tickClock(); });
+  $("night").addEventListener("click", function () { $("night").className = ""; });
+
+  /* ---------- Weather (Open-Meteo, direct fetch) ---------- */
+  var WX_URL = "https://api.open-meteo.com/v1/forecast?latitude=37.2358&longitude=-121.9624" +
+    "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m" +
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset" +
+    "&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FLos_Angeles&forecast_days=3";
+  function wxLabel(c) {
+    if (c === 0) return "Clear";
+    if (c === 1) return "Mostly clear";
+    if (c === 2) return "Partly cloudy";
+    if (c === 3) return "Overcast";
+    if (c === 45 || c === 48) return "Fog";
+    if (c === 51 || c === 53 || c === 55) return "Drizzle";
+    if (c === 56 || c === 57) return "Freezing drizzle";
+    if (c === 61 || c === 63 || c === 65) return "Rain";
+    if (c === 66 || c === 67) return "Freezing rain";
+    if (c === 71 || c === 73 || c === 75 || c === 77) return "Snow";
+    if (c === 80 || c === 81 || c === 82) return "Rain showers";
+    if (c === 85 || c === 86) return "Snow showers";
+    if (c === 95) return "Thunderstorm";
+    if (c === 96 || c === 99) return "Thunderstorm, hail";
+    return "—";
+  }
+  function fmtTime(iso) { /* "2026-12-31T07:21" -> "7:21 AM" */
+    var t = iso.split("T")[1] || "", p = t.split(":"), h = parseInt(p[0], 10);
+    var ap = h >= 12 ? "PM" : "AM", h12 = h % 12; if (h12 === 0) h12 = 12;
+    return h12 + ":" + p[1] + " " + ap;
+  }
+  function renderWx(data, updatedMs) {
+    wxShown = true;
+    var c = data.current, d = data.daily;
+    $("wxTemp").textContent = Math.round(c.temperature_2m) + "°F";
+    $("wxCond").textContent = wxLabel(c.weather_code);
+    $("hvTemp").textContent = Math.round(c.temperature_2m) + "°F";
+    $("hvCond").textContent = wxLabel(c.weather_code) + " · H " + Math.round(d.temperature_2m_max[0]) +
+      "° L " + Math.round(d.temperature_2m_min[0]) + "° · Rain " +
+      Math.round(d.precipitation_probability_max[0] || 0) + "%";
+    $("wxDetail").textContent =
+      "H " + Math.round(d.temperature_2m_max[0]) + "° · L " + Math.round(d.temperature_2m_min[0]) +
+      "° · Rain " + Math.round(d.precipitation_probability_max[0] || 0) + "%" +
+      "  |  Feels " + Math.round(c.apparent_temperature) + "° · Wind " + Math.round(c.wind_speed_10m) +
+      " mph · Humidity " + Math.round(c.relative_humidity_2m) + "%";
+    var names = ["Today", "Tomorrow", ""];
+    var html = "";
+    for (var i = 0; i < 3; i++) {
+      var name = names[i];
+      if (!name) {
+        var parts = d.time[i].split("-");
+        var dt = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+        name = DAYS[dt.getDay()];
+      }
+      html += '<div class="day"><div class="dname">' + name + '</div>' +
+        '<div class="dcond">' + wxLabel(d.weather_code[i]) + '</div>' +
+        '<div class="dtemp">' + Math.round(d.temperature_2m_max[i]) + '° / ' + Math.round(d.temperature_2m_min[i]) + '°</div>' +
+        '<div class="drain">Rain ' + Math.round(d.precipitation_probability_max[i] || 0) + '%</div></div>';
+    }
+    $("wxDays").innerHTML = html;
+    var u = new Date(updatedMs);
+    var uh = u.getHours(), uap = uh >= 12 ? "PM" : "AM", uh12 = uh % 12; if (uh12 === 0) uh12 = 12;
+    $("wxSrc").textContent = "Source: Open-Meteo · Sunrise " + fmtTime(d.sunrise[0]) +
+      " · Sunset " + fmtTime(d.sunset[0]) + " · Updated " + uh12 + ":" + pad(u.getMinutes()) + " " + uap;
+  }
+  var wxBusy = false, wxShown = false;
+  function fetchWx() {
+    if (wxBusy) return; wxBusy = true;
+    var btn = $("wxRefresh"); btn.textContent = "Refreshing…";
+    fetch(WX_URL).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function (data) {
+      var now = Date.now();
+      renderWx(data, now);
+      store("hub-wx", JSON.stringify({ at: now, data: data }));
+      $("wxFail").className = "wxfail"; $("wxFail").textContent = "";
+    }).catch(function () {
+      var f = $("wxFail");
+      if (!wxShown) { $("wxCond").textContent = "Weather unavailable"; $("wxDetail").textContent = ""; }
+      f.textContent = "Couldn't refresh Los Gatos weather just now — check the iPad's Wi-Fi and tap Refresh weather." +
+        (wxShown ? " The weather shown above is from the last successful update." : "");
+      f.className = "wxfail show";
+    }).then(function () { wxBusy = false; btn.textContent = "Refresh weather"; });
+  }
+  (function initWx() {
+    try {
+      var cached = JSON.parse(store("hub-wx") || "null");
+      if (cached && cached.data) renderWx(cached.data, cached.at);
+    } catch (e) {}
+    fetchWx();
+    setInterval(fetchWx, 30 * 60 * 1000);
+  })();
+  $("wxRefresh").addEventListener("click", fetchWx);
+
+  /* ---------- Plan field ---------- */
+  var planInput = $("planInput");
+  planInput.value = store("hub-plan") || "";
+  if (planInput.value) $("planSaved").textContent = "Saved: " + planInput.value;
+  $("planSave").addEventListener("click", function () {
+    store("hub-plan", planInput.value);
+    $("planSaved").textContent = planInput.value ? "Saved: " + planInput.value : "Cleared.";
+  });
+
+  /* ---------- Timers ---------- */
+  var audioCtx = null;
+  function beep() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      for (var i = 0; i < 3; i++) {
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
+        var t0 = audioCtx.currentTime + i * 0.35;
+        g.gain.setValueAtTime(0.25, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.3);
+        o.start(t0); o.stop(t0 + 0.32);
+      }
+    } catch (e) {}
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  }
+  function makeTimer(displayId, startId, resetId, defaultSec) {
+    var left = defaultSec, timer = null, endAt = 0;
+    var disp = $(displayId), startBtn = $(startId);
+    function show() {
+      var s = Math.max(0, Math.ceil(left));
+      disp.textContent = Math.floor(s / 60) + ":" + pad(s % 60);
+    }
+    function stop() { if (timer) clearInterval(timer); timer = null; startBtn.textContent = "Start"; }
+    function set(sec) { stop(); left = sec; disp.className = "timer-big"; show(); }
+    startBtn.addEventListener("click", function () {
+      if (timer) { left = Math.max(0, (endAt - Date.now()) / 1000); stop(); show(); return; }
+      if (left <= 0) left = defaultSec;
+      disp.className = "timer-big";
+      endAt = Date.now() + left * 1000;
+      startBtn.textContent = "Pause";
+      timer = setInterval(function () {
+        left = (endAt - Date.now()) / 1000;
+        if (left <= 0) { left = 0; show(); stop(); disp.className = "timer-big done"; beep(); return; }
+        show();
+      }, 250);
+    });
+    $(resetId).addEventListener("click", function () { set(defaultSec); });
+    show();
+    return { set: set };
+  }
+  var kitchen = makeTimer("ktDisplay", "ktStart", "ktReset", 10 * 60);
+  var ktBtns = document.querySelectorAll("[data-kt]");
+  for (var i = 0; i < ktBtns.length; i++) {
+    ktBtns[i].addEventListener("click", function () {
+      var m = parseInt(this.getAttribute("data-kt"), 10);
+      $("ktMins").value = m; kitchen.set(m * 60);
+    });
+  }
+  $("ktMins").addEventListener("change", function () {
+    var m = parseInt(this.value, 10);
+    if (m > 0) kitchen.set(m * 60);
+  });
+  makeTimer("gtDisplay", "gtStart", "gtReset", 45 * 60);
+
+  /* ---------- Golf blocks ---------- */
+  var BLOCKS = [
+    ["Bounce-first warm-up", 5],
+    ["Release 1 — chip & run", 7],
+    ["Release 2 — spin", 7],
+    ["Release 3 — lob", 6],
+    ["Pitching 30 / 50 / 70 yd", 8],
+    ["Bunker", 6],
+    ["One-ball hole-out test", 6]
+  ];
+  var checks = [];
+  try { checks = JSON.parse(store("hub-blocks") || "[]"); } catch (e) { checks = []; }
+  var list = $("blockList");
+  function renderBlocks() {
+    list.innerHTML = "";
+    var doneCount = 0;
+    BLOCKS.forEach(function (b, idx) {
+      var label = document.createElement("label");
+      label.className = "block" + (checks[idx] ? " done" : "");
+      var cb = document.createElement("input");
+      cb.type = "checkbox"; cb.checked = !!checks[idx];
+      cb.addEventListener("change", function () {
+        checks[idx] = cb.checked;
+        store("hub-blocks", JSON.stringify(checks));
+        renderBlocks();
+      });
+      var name = document.createElement("span"); name.className = "bname"; name.textContent = b[0];
+      var mins = document.createElement("span"); mins.className = "mins"; mins.textContent = b[1] + " min";
+      label.appendChild(cb); label.appendChild(name); label.appendChild(mins);
+      list.appendChild(label);
+      if (checks[idx]) doneCount++;
+    });
+    $("blockProgress").textContent = doneCount + " of " + BLOCKS.length + " blocks done" +
+      (doneCount === BLOCKS.length ? " — session complete. Nice work." : "");
+  }
+  renderBlocks();
+  $("blocksReset").addEventListener("click", function () {
+    checks = []; store("hub-blocks", "[]"); renderBlocks();
+  });
+
+  /* ---------- Homeview scenes ---------- */
+  var SCENES = {
+    morning: {
+      title: "🌅 Good Morning",
+      items: ["Check the Los Gatos weather at the top", "Fountain on — Tapo app on iPhone", "Thermostat comfortable — Nest/Google Home app", "Watering on schedule — B-hyve app if anything looks dry"],
+      links: [["🎵 Spotify", "https://open.spotify.com/"], ["🎶 Amazon Music", "https://music.amazon.com/"]]
+    },
+    golfday: {
+      title: "⛳ Golf Day",
+      items: ["Clubs, shoes, glove, balls", "Water bottle filled", "Fountain and watering left on their schedules"],
+      links: [["🎵 Spotify", "https://open.spotify.com/"], ["🎶 Amazon Music", "https://music.amazon.com/"]]
+    },
+    movie: {
+      title: "🎬 Movie Night",
+      items: ["Lights low", "Fountain off — Tapo app on iPhone", "Snacks and drinks within reach"],
+      links: [["🎬 Netflix", "https://www.netflix.com/"], ["▶ YouTube", "https://www.youtube.com/"]]
+    },
+    night: {
+      title: "🌙 Good Night",
+      items: ["Fountain off — Tapo app on iPhone", "Doors locked", "iPad brightness down, charger schedule on"],
+      links: []
+    }
+  };
+  var sceneChecks = {};
+  try { sceneChecks = JSON.parse(store("hub-scenes") || "{}"); } catch (e) { sceneChecks = {}; }
+  var scenePanel = $("hvScenePanel");
+  function openScene(key) {
+    var sc = SCENES[key];
+    var btns = document.querySelectorAll("[data-scene]");
+    for (var i = 0; i < btns.length; i++)
+      btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-scene") === key ? "true" : "false");
+    scenePanel.innerHTML = "";
+    var h = document.createElement("h3"); h.textContent = sc.title; scenePanel.appendChild(h);
+    if (key === "golfday") {
+      var plan = store("hub-plan") || "";
+      var p = document.createElement("p");
+      p.textContent = plan ? "Next tee time / plan: " + plan : "No tee time saved yet — add one in the Home tab.";
+      scenePanel.appendChild(p);
+      var w = document.createElement("p");
+      w.textContent = "Los Gatos now: " + $("hvTemp").textContent + ", " + $("hvCond").textContent;
+      scenePanel.appendChild(w);
+    }
+    if (!sceneChecks[key]) sceneChecks[key] = [];
+    sc.items.forEach(function (item, idx) {
+      var label = document.createElement("label");
+      label.className = "block" + (sceneChecks[key][idx] ? " done" : "");
+      var cb = document.createElement("input");
+      cb.type = "checkbox"; cb.checked = !!sceneChecks[key][idx];
+      cb.addEventListener("change", function () {
+        sceneChecks[key][idx] = cb.checked;
+        store("hub-scenes", JSON.stringify(sceneChecks));
+        label.className = "block" + (cb.checked ? " done" : "");
+      });
+      var name = document.createElement("span"); name.className = "bname"; name.textContent = item;
+      label.appendChild(cb); label.appendChild(name);
+      scenePanel.appendChild(label);
+    });
+    var row = document.createElement("div"); row.className = "btnrow";
+    sc.links.forEach(function (l) {
+      var a = document.createElement("a");
+      a.className = "tbtn primary"; a.href = l[1]; a.textContent = l[0];
+      row.appendChild(a);
+    });
+    if (key === "night") {
+      var nb = document.createElement("button");
+      nb.className = "tbtn primary"; nb.type = "button"; nb.textContent = "🌙 Night clock";
+      nb.addEventListener("click", function () { $("night").className = "show"; tickClock(); });
+      row.appendChild(nb);
+    }
+    var clear = document.createElement("button");
+    clear.className = "tbtn"; clear.type = "button"; clear.textContent = "Clear checks";
+    clear.addEventListener("click", function () {
+      sceneChecks[key] = []; store("hub-scenes", JSON.stringify(sceneChecks)); openScene(key);
+    });
+    row.appendChild(clear);
+    scenePanel.appendChild(row);
+    scenePanel.style.display = "block";
+  }
+  var sceneBtns = document.querySelectorAll("[data-scene]");
+  for (var si = 0; si < sceneBtns.length; si++) {
+    sceneBtns[si].addEventListener("click", function () { openScene(this.getAttribute("data-scene")); });
+  }
+  var jumpBtns = document.querySelectorAll("[data-hv-jump]");
+  for (var ji = 0; ji < jumpBtns.length; ji++) {
+    jumpBtns[ji].addEventListener("click", function () {
+      var el = $(this.getAttribute("data-hv-jump"));
+      if (el && el.scrollIntoView) el.scrollIntoView();
+    });
+  }
+  var modeBtns = document.querySelectorAll("[data-hv-mode]");
+  for (var mi = 0; mi < modeBtns.length; mi++) {
+    modeBtns[mi].addEventListener("click", function () { $("tab-" + this.getAttribute("data-hv-mode")).click(); });
+  }
+})();
+</script>
+</body>
+</html>
