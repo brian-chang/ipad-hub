@@ -1,0 +1,13 @@
+{
+  "name": "iPad Hub",
+  "short_name": "iPad Hub",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b2e23",
+  "theme_color": "#0b2e23",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
